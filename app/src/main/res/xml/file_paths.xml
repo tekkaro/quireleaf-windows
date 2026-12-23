@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path
+        name="quireleaf_pdfs"
+        path="pdfs/" />
+    <files-path
+        name="quireleaf_scans"
+        path="scans/" />
+    <cache-path
+        name="quireleaf_cache"
+        path="." />
+</paths>

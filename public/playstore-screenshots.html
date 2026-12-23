@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuireLeaf — Google Play Store Screenshots (1080×1920)</title>
+  <style>
+    :root {
+      --bg: #070f1a;
+      --surface: #0f1b2e;
+      --surface-2: #15253e;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --teal: #14b8a6;
+      --teal-bright: #5eead4;
+      --navy-btn: #0d9488;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+      background: radial-gradient(circle at 18% 0%, rgba(13, 148, 136, 0.16), transparent 42%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      margin-bottom: 32px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand img {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(94, 234, 212, 0.45);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      border-color: rgba(94, 234, 212, 0.35);
+      color: #ffffff;
+    }
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+      transform: none;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 18px;
+    }
+    .section-head h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .section-head span {
+      font-size: 0.85rem;
+      color: var(--teal-bright);
+      font-weight: 600;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .card:hover {
+      border-color: rgba(94, 234, 212, 0.4);
+      transform: translateY(-2px);
+    }
+    .thumb-wrap {
+      position: relative;
+      background: #050a14;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .order-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(7, 15, 26, 0.86);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      color: var(--teal-bright);
+      font-size: 0.76rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+    }
+    .card-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .card-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex: 1;
+    }
+    .card-download {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .card-download:hover {
+      background: #1b3152;
+      border-color: rgba(94, 234, 212, 0.45);
+    }
+    .note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .note strong { color: var(--text); }
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-player-wrap {
+      background: #050a14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .video-player-wrap video {
+      width: 100%;
+      max-height: 380px;
+      border-radius: 12px;
+      background: #000;
+    }
+    .brand-assets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+    .asset-preview {
+      background: #050a14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      min-height: 210px;
+    }
+    .asset-preview img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 12px;
+      display: block;
+      object-fit: contain;
+    }
+    .wide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      margin-bottom: 44px;
+    }
+    .thumb-wide {
+      position: relative;
+      background: #050a14;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+    .thumb-square {
+      position: relative;
+      background: #050a14;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .thumb-wide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-square img {
+      max-width: 100%;
+      max-height: 300px;
+      border-radius: 10px;
+      display: block;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="/assets/aistudio/minimalist-flat-vector-monogram-logo-combining-the_b29b6096.png" alt="QuireLeaf Logo" />
+        <div>
+          <h1>QuireLeaf — Play Store Media Kit</h1>
+          <p>1080 × 1920 Screenshots & Full HD Promo Videos (16:9 & 9:16 MP4)</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" id="zipTop8Btn" onclick="downloadZip(8, 'zipTop8Btn')">
+          Download Top 8 Play Store ZIP
+        </button>
+        <button class="btn" id="zipAll10Btn" onclick="downloadZip(10, 'zipAll10Btn')">
+          Download All 10 ZIP
+        </button>
+      </div>
+    </header>
+
+    <div class="section-head">
+      <h2>QuireLeaf Main Store Listing Graphics (Required)</h2>
+      <span>App Icon (512×512 PNG) &amp; Feature Graphic (1024×500 PNG)</span>
+    </div>
+    <div class="brand-assets-grid">
+      <article class="card">
+        <div class="asset-preview">
+          <img src="/playstore-screenshots/quireleaf_app_icon_512x512.png" alt="QuireLeaf App Icon 512x512" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">QuireLeaf App Icon (512 × 512 px)</div>
+          <div class="card-meta">24-bit opaque PNG · 192 KB · Upload to App icon *</div>
+          <a class="card-download" href="/playstore-screenshots/quireleaf_app_icon_512x512.png" download="quireleaf_app_icon_512x512.png">
+            Download App Icon (512×512 PNG)
+          </a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="asset-preview">
+          <img src="/playstore-screenshots/quireleaf_feature_graphic_1024x500.png" alt="QuireLeaf Feature Graphic 1024x500" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Feature Graphic (1024 × 500 px)</div>
+          <div class="card-meta">Exact 1024×500 PNG · 198 KB · Upload to Feature graphic *</div>
+          <a class="card-download" href="/playstore-screenshots/quireleaf_feature_graphic_1024x500.png" download="quireleaf_feature_graphic_1024x500.png">
+            Download Feature Graphic (1024×500 PNG)
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head">
+      <h2>Tekkaro Brand &amp; Channel Assets</h2>
+      <span>Play Console Profile (512×512 · 4096×2304) &amp; YouTube Banner (2560×1440)</span>
+    </div>
+    <div class="brand-assets-grid">
+      <article class="card">
+        <div class="asset-preview">
+          <img src="/playstore-screenshots/tekkaro_developer_icon_512x512.png" alt="Tekkaro Developer Icon 512x512" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Developer Icon (512 × 512 px)</div>
+          <div class="card-meta">24-bit opaque PNG · 141 KB · Play Console &amp; YouTube Avatar</div>
+          <a class="card-download" href="/playstore-screenshots/tekkaro_developer_icon_512x512.png" download="tekkaro_developer_icon_512x512.png">
+            Download Icon (512×512 PNG)
+          </a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="asset-preview">
+          <img src="/playstore-screenshots/tekkaro_developer_header_4096x2304.jpg" alt="Tekkaro Developer Header 4096x2304" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">Play Header Image (4096 × 2304 px)</div>
+          <div class="card-meta">Non-transparent 16:9 JPG · 253 KB · Play Console Header</div>
+          <a class="card-download" href="/playstore-screenshots/tekkaro_developer_header_4096x2304.jpg" download="tekkaro_developer_header_4096x2304.jpg">
+            Download Header (4096×2304 JPG)
+          </a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="asset-preview">
+          <img src="/playstore-screenshots/tekkaro_youtube_banner_2560x1440.jpg" alt="Tekkaro YouTube Channel Cover 2560x1440" />
+        </div>
+        <div class="card-body">
+          <div class="card-title">YouTube Channel Cover (2560 × 1440 px)</div>
+          <div class="card-meta">1546×423 Mobile-Safe Center · 133 KB · YouTube Studio Banner</div>
+          <a class="card-download" href="/playstore-screenshots/tekkaro_youtube_banner_2560x1440.jpg" download="tekkaro_youtube_banner_2560x1440.jpg">
+            Download YouTube Cover (2560×1440 JPG)
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head">
+      <h2>QuireLeaf Promo Videos (MP4 · Full HD)</h2>
+      <span>22s Smooth Transitions · YouTube & Reels Ready</span>
+    </div>
+    <div class="video-grid">
+      <article class="video-card">
+        <div class="video-player-wrap">
+          <video controls preload="metadata" playsinline src="/playstore-screenshots/QuireLeaf_Promo_Landscape_16x9.mp4"></video>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Landscape Promo (16:9 · 1920×1080)</div>
+          <div class="card-meta">Ideal for Google Play Store YouTube Promo Video & Website</div>
+          <a class="card-download" href="/playstore-screenshots/QuireLeaf_Promo_Landscape_16x9.mp4" download="QuireLeaf_Promo_Landscape_16x9.mp4">
+            Download 16:9 MP4
+          </a>
+        </div>
+      </article>
+      <article class="video-card">
+        <div class="video-player-wrap">
+          <video controls preload="metadata" playsinline src="/playstore-screenshots/QuireLeaf_Promo_Portrait_9x16.mp4"></video>
+        </div>
+        <div class="card-body">
+          <div class="card-title">Portrait Promo (9:16 · 1080×1920)</div>
+          <div class="card-meta">Ideal for Facebook Reels, YouTube Shorts & TikTok</div>
+          <a class="card-download" href="/playstore-screenshots/QuireLeaf_Promo_Portrait_9x16.mp4" download="QuireLeaf_Promo_Portrait_9x16.mp4">
+            Download 9:16 MP4
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="section-head">
+      <h2>Recommended Google Play Store Order (8 Screenshots)</h2>
+      <span>Play Console allows up to 8 phone screenshots</span>
+    </div>
+    <div class="grid" id="primaryGrid"></div>
+
+    <div class="section-head">
+      <h2>Optional Extra Screenshots (9–10)</h2>
+      <span>Swap into your Play Store listing anytime</span>
+    </div>
+    <div class="grid" id="extraGrid"></div>
+
+    <div class="section-head">
+      <h2>Foldable Screenshots (1:1 · 4:3 · 10:16)</h2>
+      <span>3 Required Aspect Ratios (960–3840 px) · <button class="btn" style="padding:6px 12px;font-size:0.8rem;" id="zipFoldableBtn" onclick="downloadCustomZip(FOLDABLE_ITEMS, 'QuireLeaf_Foldable_3.zip', 'zipFoldableBtn')">Download Foldable ZIP</button></span>
+    </div>
+    <div class="wide-grid" id="foldableGrid"></div>
+
+    <div class="section-head">
+      <h2>Tablet Screenshots — 7-inch &amp; 10-inch (1920 × 1080 · 16:9)</h2>
+      <span>Upload these 4 files to both 7-inch &amp; 10-inch tablet slots · <button class="btn" style="padding:6px 12px;font-size:0.8rem;" id="zipTabletBtn" onclick="downloadCustomZip(TABLET_ITEMS, 'QuireLeaf_Tablet_4.zip', 'zipTabletBtn')">Download Tablet ZIP</button></span>
+    </div>
+    <div class="wide-grid" id="tabletGrid"></div>
+
+    <div class="note">
+      <strong>Upload Tip:</strong> In Google Play Console <strong>Main store listing</strong>:
+      <br />• <strong>App icon *:</strong> <code>quireleaf_app_icon_512x512.png</code> (512×512)
+      <br />• <strong>Feature graphic *:</strong> <code>quireleaf_feature_graphic_1024x500.png</code> (1024×500)
+      <br />• <strong>Phone screenshots *:</strong> <code>01</code> to <code>08</code> (1080×1920)
+      <br />• <strong>Foldable screenshots:</strong> <code>foldable_01</code> (1:1), <code>foldable_02</code> (4:3), <code>foldable_03</code> (10:16)
+      <br />• <strong>7-inch &amp; 10-inch tablet screenshots *:</strong> Upload <code>tablet_01</code> to <code>tablet_04</code> (1920×1080) to both sections.
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      { file: "01_scan_offline_first.png", title: "01 · Scan & Import 100% Offline", desc: "Hero privacy-first camera & document picker screen" },
+      { file: "02_saved_pdfs_library.png", title: "02 · Organize Every Saved PDF", desc: "Local document vault with search, sort & folder tags" },
+      { file: "03_pdf_builder_export.png", title: "03 · Build Print-Ready PDFs", desc: "A4/Letter sizing, margins, folder tags & compression" },
+      { file: "04_id_card_two_in_one.png", title: "04 · NID & License on One A4", desc: "2-in-1 front & back ID card layout for printing" },
+      { file: "05_live_camera_grid.png", title: "05 · Live Camera Alignment Grid", desc: "Precision viewfinder framing for straight captures" },
+      { file: "06_four_corner_crop.png", title: "06 · Drag 4 Corners to Straighten", desc: "Interactive perspective crop handles on live capture" },
+      { file: "07_sobel_edge_controls.png", title: "07 · Auto-Detect Sheet Boundaries", desc: "On-device Sobel edge detection & corner coordinates" },
+      { file: "08_settings_presets.png", title: "08 · Customize Size & Quality", desc: "Default page size and compression level presets" },
+      { file: "09_filters_local_backup.png", title: "09 · Crisp B&W & High Contrast", desc: "Document enhancement filters & local storage controls" },
+      { file: "10_id_card_cut_guide.png", title: "10 · Center Fold & Cut Guidelines", desc: "Back side capture & printable A4 export button" }
+    ];
+
+    const FOLDABLE_ITEMS = [
+      { file: "foldable_01_unfolded_1x1.png", badge: "1:1 · 1200×1200", title: "Foldable 01 · Unfolded Dual-Pane (1:1)", desc: "Required 1:1 unfolded inner screen showing Scan & Saved PDFs" },
+      { file: "foldable_02_unfolded_4x3.png", badge: "4:3 · 1440×1080", title: "Foldable 02 · Unfolded Workspace (4:3)", desc: "Required 4:3 unfolded inner screen showing Builder & 2-in-1 ID" },
+      { file: "foldable_03_outer_10x16.png", badge: "10:16 · 1000×1600", title: "Foldable 03 · Outer Cover Screen (10:16)", desc: "Required 10:16 portrait outer cover screen with live alignment grid" }
+    ];
+
+    const TABLET_ITEMS = [
+      { file: "tablet_01_scan_offline.png", badge: "16:9 · 1920×1080", title: "Tablet 01 · Scan & Import Offline", desc: "Upload to both 7-inch and 10-inch tablet screenshots" },
+      { file: "tablet_02_saved_library.png", badge: "16:9 · 1920×1080", title: "Tablet 02 · Local PDF Vault", desc: "Offline library search, sort & folder tag workspace" },
+      { file: "tablet_03_pdf_builder.png", badge: "16:9 · 1920×1080", title: "Tablet 03 · Build & Compress PDFs", desc: "A4/Letter export presets, margins & encryption" },
+      { file: "tablet_04_id_card_a4.png", badge: "16:9 · 1920×1080", title: "Tablet 04 · 2-in-1 NID on A4", desc: "Front & back ID card layout for instant printing" }
+    ];
+
+    function renderGrid(list, containerId, offset) {
+      const root = document.getElementById(containerId);
+      root.innerHTML = list.map((item, idx) => `
+        <article class="card">
+          <div class="thumb-wrap">
+            <span class="order-badge">#${String(offset + idx + 1).padStart(2, "0")} · 1080×1920</span>
+            <img src="/playstore-screenshots/${item.file}" alt="${item.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta">${item.desc}</div>
+            <a class="card-download" href="/playstore-screenshots/${item.file}" download="${item.file}">
+              Download PNG
+            </a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderDeviceGrid(list, containerId, thumbClass) {
+      const root = document.getElementById(containerId);
+      root.innerHTML = list.map((item) => `
+        <article class="card">
+          <div class="${thumbClass}">
+            <span class="order-badge">${item.badge}</span>
+            <img src="/playstore-screenshots/${item.file}" alt="${item.title}" loading="lazy" />
+          </div>
+          <div class="card-body">
+            <div class="card-title">${item.title}</div>
+            <div class="card-meta">${item.desc}</div>
+            <a class="card-download" href="/playstore-screenshots/${item.file}" download="${item.file}">
+              Download PNG
+            </a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    renderGrid(ITEMS.slice(0, 8), "primaryGrid", 0);
+    renderGrid(ITEMS.slice(8), "extraGrid", 8);
+    renderDeviceGrid(FOLDABLE_ITEMS, "foldableGrid", "thumb-square");
+    renderDeviceGrid(TABLET_ITEMS, "tabletGrid", "thumb-wide");
+
+    // Minimal Store-mode ZIP builder (no external dependencies)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZip(entries) {
+      const enc = new TextEncoder();
+      const parts = [];
+      const central = [];
+      let offset = 0;
+
+      for (const e of entries) {
+        const nameBytes = enc.encode(e.name);
+        const crc = crc32(e.data);
+        const len = e.data.length;
+
+        const lh = new ArrayBuffer(30 + nameBytes.length);
+        const lv = new DataView(lh);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, len, true);
+        lv.setUint32(22, len, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        new Uint8Array(lh, 30).set(nameBytes);
+
+        parts.push(new Uint8Array(lh), e.data);
+
+        const ch = new ArrayBuffer(46 + nameBytes.length);
+        const cv = new DataView(ch);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, len, true);
+        cv.setUint32(24, len, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        new Uint8Array(ch, 46).set(nameBytes);
+
+        central.push(new Uint8Array(ch));
+        offset += 30 + nameBytes.length + len;
+      }
+
+      const cdSize = central.reduce((acc, b) => acc + b.length, 0);
+      const eocd = new ArrayBuffer(22);
+      const ev = new DataView(eocd);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...parts, ...central, new Uint8Array(eocd)], { type: "application/zip" });
+    }
+
+    async function downloadCustomZip(subset, zipName, btnId) {
+      const btn = document.getElementById(btnId);
+      const orig = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Preparing ZIP...";
+      try {
+        const entries = await Promise.all(subset.map(async (item) => {
+          const res = await fetch("/playstore-screenshots/" + item.file);
+          if (!res.ok) throw new Error("Failed to load " + item.file);
+          const buf = await res.arrayBuffer();
+          return { name: item.file, data: new Uint8Array(buf) };
+        }));
+        const blob = buildZip(entries);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = zipName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (err) {
+        console.error(err);
+        btn.textContent = "Download failed — try individual PNGs";
+        setTimeout(() => { btn.textContent = orig; btn.disabled = false; }, 2500);
+        return;
+      }
+      btn.textContent = orig;
+      btn.disabled = false;
+    }
+
+    async function downloadZip(count, btnId) {
+      const zipName = count === 8 ? "QuireLeaf_PlayStore_Top8.zip" : "QuireLeaf_PlayStore_All10.zip";
+      return downloadCustomZip(ITEMS.slice(0, count), zipName, btnId);
+    }
+  </script>
+</body>
+</html>

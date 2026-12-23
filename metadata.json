@@ -1,0 +1,10 @@
+{
+  "name": "QuireLeaf",
+  "description": "Fast, offline-first document scanner and PDF utility by Tekkaro for clean office workflows and strict Play Store compliance.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
