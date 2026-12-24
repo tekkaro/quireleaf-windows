@@ -1,0 +1,291 @@
+name: Build QuireLeaf MSIX
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/build-msix.yml'
+
+jobs:
+  build-msix:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build QuireLeaf web app
+        shell: powershell
+        run: |
+          bun install
+          bun run build
+          if (Test-Path "dist/assets/aistudio") { Remove-Item "dist/assets/aistudio" -Recurse -Force }
+          if (Test-Path "dist/playstore-screenshots") { Remove-Item "dist/playstore-screenshots" -Recurse -Force }
+
+      - name: Create Windows WebView2 shell and icons
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+          $shellDir = Join-Path $PWD "msix-shell"
+          $pkgDir = Join-Path $PWD "msix-package"
+          $assetsDir = Join-Path $pkgDir "Assets"
+          New-Item -ItemType Directory -Force -Path $shellDir, $assetsDir | Out-Null
+
+          Add-Type -AssemblyName System.Drawing
+          $logoPath = if (Test-Path "public/icons/pwa-512x512.png") { "public/icons/pwa-512x512.png" } else { "public/assets/quireleaf-logo.png" }
+          $srcImg = [System.Drawing.Image]::FromFile((Resolve-Path $logoPath).Path)
+
+          function Save-CanvasPng([int]$w, [int]$h, [int]$iconSize, [string]$outPath) {
+            $bmp = New-Object System.Drawing.Bitmap($w, $h, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::HighQuality
+            $g.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+            $g.Clear([System.Drawing.Color]::FromArgb(255, 248, 250, 252))
+            $x = [int](($w - $iconSize) / 2)
+            $y = [int](($h - $iconSize) / 2)
+            $g.DrawImage($srcImg, $x, $y, $iconSize, $iconSize)
+            $g.Dispose()
+            $bmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
+            $bmp.Dispose()
+          }
+
+          Save-CanvasPng 50 50 44 (Join-Path $assetsDir "StoreLogo.png")
+          Save-CanvasPng 44 44 38 (Join-Path $assetsDir "Square44x44Logo.png")
+          Save-CanvasPng 150 150 116 (Join-Path $assetsDir "Square150x150Logo.png")
+          Save-CanvasPng 310 150 116 (Join-Path $assetsDir "Wide310x150Logo.png")
+          Save-CanvasPng 620 300 180 (Join-Path $assetsDir "SplashScreen.png")
+          Save-CanvasPng 256 256 220 (Join-Path $shellDir "icon256.png")
+          $srcImg.Dispose()
+
+          # Wrap 256x256 PNG into a valid Windows ICO file
+          $pngBytes = [System.IO.File]::ReadAllBytes((Join-Path $shellDir "icon256.png"))
+          $icoStream = [System.IO.File]::Create((Join-Path $shellDir "app.ico"))
+          $bw = New-Object System.IO.BinaryWriter($icoStream)
+          $bw.Write([uint16]0)   # reserved
+          $bw.Write([uint16]1)   # icon type
+          $bw.Write([uint16]1)   # image count
+          $bw.Write([byte]0)     # width (256)
+          $bw.Write([byte]0)     # height (256)
+          $bw.Write([byte]0)     # palette
+          $bw.Write([byte]0)     # reserved
+          $bw.Write([uint16]1)   # planes
+          $bw.Write([uint16]32)  # bpp
+          $bw.Write([uint32]$pngBytes.Length)
+          $bw.Write([uint32]22)  # data offset
+          $bw.Write($pngBytes)
+          $bw.Close()
+          $icoStream.Close()
+
+          $csproj = @'
+          <Project Sdk="Microsoft.NET.Sdk">
+            <PropertyGroup>
+              <OutputType>WinExe</OutputType>
+              <TargetFramework>net8.0-windows</TargetFramework>
+              <Nullable>enable</Nullable>
+              <UseWindowsForms>true</UseWindowsForms>
+              <ImplicitUsings>enable</ImplicitUsings>
+              <AssemblyName>QuireLeaf</AssemblyName>
+              <ApplicationIcon>app.ico</ApplicationIcon>
+            </PropertyGroup>
+          </Project>
+          '@
+          [System.IO.File]::WriteAllText((Join-Path $shellDir "QuireLeaf.csproj"), $csproj, $utf8NoBom)
+
+          $programCs = @'
+          using System;
+          using System.Diagnostics;
+          using System.Drawing;
+          using System.IO;
+          using System.Windows.Forms;
+          using Microsoft.Web.WebView2.Core;
+          using Microsoft.Web.WebView2.WinForms;
+
+          namespace QuireLeafDesktop;
+
+          internal static class Program
+          {
+              [STAThread]
+              static void Main()
+              {
+                  ApplicationConfiguration.Initialize();
+                  Application.Run(new MainForm());
+              }
+          }
+
+          internal sealed class MainForm : Form
+          {
+              private readonly WebView2 _webView = new() { Dock = DockStyle.Fill };
+
+              public MainForm()
+              {
+                  Text = "QuireLeaf";
+                  Width = 1280;
+                  Height = 820;
+                  MinimumSize = new Size(420, 620);
+                  StartPosition = FormStartPosition.CenterScreen;
+                  BackColor = Color.FromArgb(248, 250, 252);
+
+                  try
+                  {
+                      if (!string.IsNullOrEmpty(Environment.ProcessPath))
+                      {
+                          Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath);
+                      }
+                  }
+                  catch { }
+
+                  Controls.Add(_webView);
+                  Load += async (_, _) => await InitWebViewAsync();
+              }
+
+              private async System.Threading.Tasks.Task InitWebViewAsync()
+              {
+                  try
+                  {
+                      var userDataDir = Path.Combine(
+                          Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                          "QuireLeaf",
+                          "WebView2"
+                      );
+                      Directory.CreateDirectory(userDataDir);
+
+                      var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+                      await _webView.EnsureCoreWebView2Async(env);
+
+                      var webDir = Path.Combine(AppContext.BaseDirectory, "www");
+                      _webView.CoreWebView2.SetVirtualHostNameToFolderMapping(
+                          "quireleaf.local",
+                          webDir,
+                          CoreWebView2HostResourceAccessKind.Allow
+                      );
+
+                      _webView.CoreWebView2.Settings.AreDevToolsEnabled = false;
+                      _webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
+
+                      _webView.CoreWebView2.PermissionRequested += (_, args) =>
+                      {
+                          if (args.PermissionKind == CoreWebView2PermissionKind.Camera)
+                          {
+                              args.State = CoreWebView2PermissionState.Allow;
+                              args.Handled = true;
+                          }
+                      };
+
+                      _webView.CoreWebView2.NewWindowRequested += (_, args) =>
+                      {
+                          if (Uri.TryCreate(args.Uri, UriKind.Absolute, out var uri) &&
+                              (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) &&
+                              !uri.Host.Equals("quireleaf.local", StringComparison.OrdinalIgnoreCase))
+                          {
+                              Process.Start(new ProcessStartInfo(uri.ToString()) { UseShellExecute = true });
+                              args.Handled = true;
+                          }
+                      };
+
+                      _webView.CoreWebView2.Navigate("https://quireleaf.local/index.html");
+                  }
+                  catch (Exception ex)
+                  {
+                      MessageBox.Show(
+                          "QuireLeaf requires Microsoft Edge WebView2 Runtime to run.\n\n" + ex.Message,
+                          "QuireLeaf",
+                          MessageBoxButtons.OK,
+                          MessageBoxIcon.Error
+                      );
+                      Close();
+                  }
+              }
+          }
+          '@
+          [System.IO.File]::WriteAllText((Join-Path $shellDir "Program.cs"), $programCs, $utf8NoBom)
+
+          dotnet add (Join-Path $shellDir "QuireLeaf.csproj") package Microsoft.Web.WebView2
+          dotnet publish (Join-Path $shellDir "QuireLeaf.csproj") -c Release -r win-x64 --self-contained true -o $pkgDir
+
+          $wwwDir = Join-Path $pkgDir "www"
+          New-Item -ItemType Directory -Force -Path $wwwDir | Out-Null
+          Copy-Item -Path "dist\*" -Destination $wwwDir -Recurse -Force
+
+          $manifestXml = @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package
+            xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+            xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+            xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+            IgnorableNamespaces="uap rescap">
+
+            <Identity
+              Name="Tekkaro.QuireLeaf"
+              Publisher="CN=A10853FD-14F3-48E3-B6C1-6776023A0D10"
+              Version="1.0.0.0"
+              ProcessorArchitecture="x64" />
+
+            <Properties>
+              <DisplayName>QuireLeaf</DisplayName>
+              <PublisherDisplayName>Tekkaro</PublisherDisplayName>
+              <Description>Offline-first document scanner and PDF utility by Tekkaro.</Description>
+              <Logo>Assets\StoreLogo.png</Logo>
+            </Properties>
+
+            <Dependencies>
+              <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+            </Dependencies>
+
+            <Resources>
+              <Resource Language="en-us" />
+            </Resources>
+
+            <Applications>
+              <Application
+                Id="App"
+                Executable="QuireLeaf.exe"
+                EntryPoint="Windows.FullTrustApplication">
+                <uap:VisualElements
+                  DisplayName="QuireLeaf"
+                  Description="Offline-first document scanner and PDF utility by Tekkaro."
+                  BackgroundColor="#F8FAFC"
+                  Square150x150Logo="Assets\Square150x150Logo.png"
+                  Square44x44Logo="Assets\Square44x44Logo.png">
+                  <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+                  <uap:SplashScreen Image="Assets\SplashScreen.png" BackgroundColor="#F8FAFC" />
+                </uap:VisualElements>
+              </Application>
+            </Applications>
+
+            <Capabilities>
+              <Capability Name="internetClient" />
+              <rescap:Capability Name="runFullTrust" />
+              <DeviceCapability Name="webcam" />
+            </Capabilities>
+          </Package>
+          '@
+          [System.IO.File]::WriteAllText((Join-Path $pkgDir "AppxManifest.xml"), $manifestXml, $utf8NoBom)
+
+      - name: Build MSIX package with MakeAppx
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "makeappx.exe" |
+            Where-Object { $_.FullName -like "*\x64\makeappx.exe" } |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1
+          if (-not $makeAppx) { throw "MakeAppx.exe not found on runner." }
+          Write-Host "Using $($makeAppx.FullName)"
+          & $makeAppx.FullName pack /o /d "msix-package" /p "QuireLeaf-1.0.0.0-x64.msix"
+          Get-Item "QuireLeaf-1.0.0.0-x64.msix" | Select-Object Name, Length
+
+      - name: Upload MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuireLeaf-MicrosoftStore-MSIX
+          path: QuireLeaf-1.0.0.0-x64.msix
